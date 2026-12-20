@@ -1,3 +1,4 @@
+import base64
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -91,7 +92,13 @@ class PortfolioApiTests(TestCase):
         self.assertIn('YOUR BOOKED SLOT · INDIA STANDARD TIME: Monday 10:00 AM', receipt_params['text'])
         self.assertIn('Monday 10:00 AM', receipt_params['html'])
         self.assertIn('Thanks for reaching out, Shashwat.', receipt_params['html'])
-        self.assertIn('/static/api/images/email-brand-banner.gif', email_params['html'])
+        for params in (email_params, receipt_params):
+            attachment = params['attachments'][0]
+            self.assertEqual(attachment['content_id'], 'shashwat-email-banner')
+            self.assertIn('src="cid:shashwat-email-banner"', params['html'])
+            self.assertTrue(
+                base64.b64decode(attachment['content']).startswith(b'GIF89a')
+            )
 
         response = self.client.get('/api/contact/')
         self.assertEqual(response.status_code, 401)
@@ -257,6 +264,11 @@ class PortfolioApiTests(TestCase):
             self.assertIn('Your booked slot · India Standard Time: Friday 4:30 PM IST', params['text'])
             self.assertIn('Friday 4:30 PM IST', params['html'])
             self.assertIn('Animated portrait of Shashwat Mishra', params['html'])
+            self.assertEqual(
+                params['attachments'][0]['content_id'],
+                'shashwat-email-banner',
+            )
+            self.assertIn('src="cid:shashwat-email-banner"', params['html'])
 
             from .services.notifications import send_client_status_update
 

@@ -1,9 +1,9 @@
+import base64
 import logging
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
 import resend
 from django.conf import settings
-from django.contrib.staticfiles.storage import staticfiles_storage
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -11,6 +11,8 @@ from django.urls import reverse
 from api.models import EmailNotification
 
 logger = logging.getLogger(__name__)
+
+EMAIL_BANNER_CONTENT_ID = 'shashwat-email-banner'
 
 
 def _safe_http_url(value):
@@ -28,31 +30,20 @@ def _optional(value):
     return value.strip() if value and value.strip() else 'Not provided'
 
 
-def _banner_url(request, site_url):
-    configured_url = _safe_http_url(settings.EMAIL_BANNER_URL)
-    if configured_url:
-        return configured_url
-
-    try:
-        image_path = staticfiles_storage.url('api/images/email-brand-banner.gif')
-    except ValueError:
-        image_path = (
-            f'{settings.STATIC_URL.rstrip("/")}/api/images/email-brand-banner.gif'
-        )
-
-    if _safe_http_url(image_path):
-        return image_path
-
-    if request is not None:
-        base_url = request.build_absolute_uri('/')
-    elif site_url:
-        base_url = f'{site_url.rstrip("/")}/'
-    else:
-        base_url = ''
-    if not base_url:
-        return ''
-
-    return _safe_http_url(urljoin(base_url, image_path.lstrip('/')))
+def _banner_attachment():
+    banner_path = (
+        settings.BASE_DIR
+        / 'api'
+        / 'static'
+        / 'api'
+        / 'images'
+        / 'email-brand-banner.gif'
+    )
+    return {
+        'filename': banner_path.name,
+        'content': base64.b64encode(banner_path.read_bytes()).decode('ascii'),
+        'content_id': EMAIL_BANNER_CONTENT_ID,
+    }
 
 
 def _build_context(inquiry, request=None):
@@ -80,7 +71,7 @@ def _build_context(inquiry, request=None):
         'meeting_link': _safe_http_url(inquiry.meeting_link),
         'admin_url': admin_url,
         'view_url': view_url,
-        'banner_url': _banner_url(request, site_url),
+        'banner_url': f'cid:{EMAIL_BANNER_CONTENT_ID}',
     }
 
 
@@ -146,6 +137,7 @@ def _send_notification(inquiry, request, *, kind, idempotency_key, template, sub
             'subject': subject,
             'html': render_to_string(f'emails/{template}.html', context),
             'text': render_to_string(f'emails/{template}.txt', context),
+            'attachments': [_banner_attachment()],
         }
         if reply_to:
             payload['reply_to'] = reply_to
