@@ -255,6 +255,7 @@ class PortfolioApiTests(TestCase):
         self.assertIn('Quoted budget: $1,500', params['text'])
         self.assertIn('Your booked slot · India Standard Time: Friday 4:30 PM IST', params['text'])
         self.assertIn('Friday 4:30 PM IST', params['html'])
+        self.assertIn('Animated portrait of Shashwat Mishra', params['html'])
 
         from .services.notifications import send_client_status_update
 
