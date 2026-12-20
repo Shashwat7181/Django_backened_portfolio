@@ -68,6 +68,34 @@ class PortfolioApiTests(TestCase):
         response = self.client.get('/api/contact/')
         self.assertEqual(response.status_code, 401)
 
+    def test_versioned_contact_endpoint_supports_post_and_options(self):
+        preflight = self.client.options(
+            '/api/v1/contact/',
+            HTTP_ORIGIN='https://shashwatmishra.ai.studio',
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD='POST',
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS='content-type',
+        )
+        self.assertEqual(preflight.status_code, 200)
+        self.assertEqual(
+            preflight['Access-Control-Allow-Origin'],
+            'https://shashwatmishra.ai.studio',
+        )
+        self.assertIn('POST', preflight['Access-Control-Allow-Methods'])
+
+        with override_settings(
+            RESEND_API_KEY='test-resend-key',
+            RESEND_FROM_EMAIL='onboarding@resend.dev',
+            OWNER_EMAIL='owner@example.com',
+        ), patch('api.views.resend.Emails.send'):
+            response = self.client.post('/api/v1/contact/', {
+                'name': 'Versioned client',
+                'email': 'versioned@example.com',
+                'message': 'Project enquiry',
+            }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ContactInquiry.objects.get().email, 'versioned@example.com')
+
     @override_settings(
         RESEND_API_KEY='test-resend-key',
         RESEND_FROM_EMAIL='onboarding@resend.dev',

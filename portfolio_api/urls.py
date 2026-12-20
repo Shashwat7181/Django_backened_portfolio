@@ -16,8 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from api import views as api_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/v1/contact/', api_views.contact_submit, name='v1-contact'),
     path('api/', include('api.urls')),
 ]
