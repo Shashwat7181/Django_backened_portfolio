@@ -1,8 +1,9 @@
 import logging
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import resend
 from django.conf import settings
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -25,6 +26,33 @@ def _safe_http_url(value):
 
 def _optional(value):
     return value.strip() if value and value.strip() else 'Not provided'
+
+
+def _banner_url(request, site_url):
+    configured_url = _safe_http_url(settings.EMAIL_BANNER_URL)
+    if configured_url:
+        return configured_url
+
+    try:
+        image_path = staticfiles_storage.url('api/images/email-brand-banner.gif')
+    except ValueError:
+        image_path = (
+            f'{settings.STATIC_URL.rstrip("/")}/api/images/email-brand-banner.gif'
+        )
+
+    if _safe_http_url(image_path):
+        return image_path
+
+    if request is not None:
+        base_url = request.build_absolute_uri('/')
+    elif site_url:
+        base_url = f'{site_url.rstrip("/")}/'
+    else:
+        base_url = ''
+    if not base_url:
+        return ''
+
+    return _safe_http_url(urljoin(base_url, image_path.lstrip('/')))
 
 
 def _build_context(inquiry, request=None):
@@ -52,7 +80,7 @@ def _build_context(inquiry, request=None):
         'meeting_link': _safe_http_url(inquiry.meeting_link),
         'admin_url': admin_url,
         'view_url': view_url,
-        'banner_url': _safe_http_url(settings.EMAIL_BANNER_URL),
+        'banner_url': _banner_url(request, site_url),
     }
 
 

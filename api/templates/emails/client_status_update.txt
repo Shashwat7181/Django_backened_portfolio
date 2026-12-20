@@ -1,10 +1,15 @@
+{% autoescape off %}
+SHASHWAT MISHRA · FRONTEND & DJANGO ENGINEER
+
 Hi {{ client }},
 
 Your project enquiry is now {{ status_label|lower }}.
 {% if inquiry.status == 'quoted' %}Please find the current quote below.{% else %}I look forward to discussing the next steps with you.{% endif %}
+Your booked slot · India Standard Time: {{ booking_slot }}
 {% if inquiry.quoted_budget %}
 Quoted budget: {{ inquiry.quoted_budget }}
 {% endif %}{% if meeting_link %}
 Meeting link: {{ meeting_link }}
 {% endif %}
 View in browser: {{ view_url }}
+{% endautoescape %}

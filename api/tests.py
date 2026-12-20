@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase
 from django.test.utils import override_settings
 from rest_framework.test import APIClient
@@ -10,6 +11,7 @@ from .models import ContactInquiry, Project
 
 class PortfolioApiTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
 
     def test_health_check(self):
@@ -69,10 +71,13 @@ class PortfolioApiTests(TestCase):
         email_params = send_email.call_args_list[0].args[0]
         self.assertEqual(email_params['to'], ['owner@example.com'])
         self.assertEqual(email_params['reply_to'], inquiry.email)
-        self.assertIn('Booking slot (IST): Monday 10:00 AM', email_params['text'])
+        self.assertIn('BOOKED CONSULTATION SLOT · IST: Monday 10:00 AM', email_params['text'])
         self.assertIn('Project type: Portfolio website', email_params['text'])
         self.assertIn('Timeline: Within two months', email_params['text'])
         self.assertIn('Budget: $2,000-$3,000', email_params['text'])
+        self.assertIn('SHASHWAT MISHRA', email_params['html'])
+        self.assertIn('Booked consultation', email_params['html'])
+        self.assertIn('Monday 10:00 AM', email_params['html'])
         self.assertIn('Pending', email_params['html'])
         self.assertIn(
             f'https://shashwatmishra.ai.studio/admin/api/contactinquiry/{inquiry.pk}/change/',
@@ -83,6 +88,10 @@ class PortfolioApiTests(TestCase):
         receipt_params = send_email.call_args_list[1].args[0]
         self.assertEqual(receipt_params['to'], [inquiry.email])
         self.assertIn('Your project enquiry is safely with me', receipt_params['text'])
+        self.assertIn('YOUR BOOKED SLOT · INDIA STANDARD TIME: Monday 10:00 AM', receipt_params['text'])
+        self.assertIn('Monday 10:00 AM', receipt_params['html'])
+        self.assertIn('Thanks for reaching out, Shashwat.', receipt_params['html'])
+        self.assertIn('/static/api/images/email-brand-banner.gif', email_params['html'])
 
         response = self.client.get('/api/contact/')
         self.assertEqual(response.status_code, 401)
@@ -106,6 +115,37 @@ class PortfolioApiTests(TestCase):
         self.assertEqual(inquiry.project_type, '')
         self.assertEqual(inquiry.timeline, '')
         self.assertEqual(inquiry.budget, '')
+
+    @override_settings(
+        RESEND_API_KEY='test-resend-key',
+        RESEND_FROM_EMAIL='onboarding@resend.dev',
+        OWNER_EMAIL='owner@example.com',
+    )
+    @patch('api.services.notifications.resend.Emails.send')
+    def test_booked_frontend_slot_is_saved_and_included_in_emails(self, send_email):
+        response = self.client.post('/api/contact/', {
+            'name': 'Booked client',
+            'email': 'booked@example.com',
+            'projectType': 'Portfolio website',
+            'timeline': 'Within two weeks',
+            'preferredDate': '2026-12-24',
+            'preferredSlot': '10:30 AM',
+            'message': 'Discuss a new website',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        inquiry = ContactInquiry.objects.get()
+        self.assertEqual(inquiry.project_type, 'Portfolio website')
+        self.assertEqual(inquiry.booking_slot, '2026-12-24 · 10:30 AM')
+
+        owner_email, client_email = [
+            call.args[0] for call in send_email.call_args_list
+        ]
+        expected_slot = '2026-12-24 · 10:30 AM'
+        self.assertIn(expected_slot, owner_email['text'])
+        self.assertIn(expected_slot, client_email['text'])
+        self.assertIn(expected_slot, owner_email['html'])
+        self.assertIn(expected_slot, client_email['html'])
 
     def test_versioned_contact_endpoint_supports_post_and_options(self):
         preflight = self.client.options(
@@ -140,7 +180,7 @@ class PortfolioApiTests(TestCase):
         self.assertIn('Project type: Not provided', email_params['text'])
         self.assertIn('Timeline: Not provided', email_params['text'])
         self.assertIn('Budget: Not provided', email_params['text'])
-        self.assertIn('Booking slot (IST): Not provided', email_params['text'])
+        self.assertIn('BOOKED CONSULTATION SLOT · IST: Not provided', email_params['text'])
         self.assertNotIn('<script>', send_email.call_args_list[1].args[0]['html'])
 
     @override_settings(
@@ -198,6 +238,7 @@ class PortfolioApiTests(TestCase):
         inquiry = ContactInquiry.objects.create(
             name='Client',
             email='client@example.com',
+            booking_slot='Friday 4:30 PM IST',
             message='Project details',
         )
         request = RequestFactory().post(f'/admin/api/contactinquiry/{inquiry.pk}/change/')
@@ -212,6 +253,8 @@ class PortfolioApiTests(TestCase):
         self.assertEqual(params['to'], [inquiry.email])
         self.assertIn('Your project enquiry is now quoted.', params['text'])
         self.assertIn('Quoted budget: $1,500', params['text'])
+        self.assertIn('Your booked slot · India Standard Time: Friday 4:30 PM IST', params['text'])
+        self.assertIn('Friday 4:30 PM IST', params['html'])
 
         from .services.notifications import send_client_status_update
 

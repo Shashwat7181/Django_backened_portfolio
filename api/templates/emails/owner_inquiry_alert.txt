@@ -1,4 +1,6 @@
-NEW PROJECT INQUIRY
+{% autoescape off %}
+SHASHWAT MISHRA · FRONTEND & DJANGO ENGINEER
+NEW PROJECT BRIEF
 Status: {{ status_label }}
 
 Client: {{ client }}
@@ -6,10 +8,11 @@ Email: {{ email }}
 Project type: {{ project_type }}
 Timeline: {{ timeline }}
 Budget: {{ budget }}
-Booking slot (IST): {{ booking_slot }}
+BOOKED CONSULTATION SLOT · IST: {{ booking_slot }}
 
 Project details:
 {{ project_details }}
 
 {% if admin_url %}Review in Django Admin: {{ admin_url }}{% endif %}
 View in browser: {{ view_url }}
+{% endautoescape %}
