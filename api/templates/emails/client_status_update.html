@@ -1,0 +1,10 @@
+{% extends "emails/_base.html" %}
+{% block content %}
+<tr><td style="padding:14px 30px 28px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td style="padding:6px 11px;background-color:{% if inquiry.status == 'quoted' %}#3b3020{% else %}#273a30{% endif %};border:1px solid {% if inquiry.status == 'quoted' %}#665136{% else %}#45624e{% endif %};border-radius:20px;color:{% if inquiry.status == 'quoted' %}#e7c994{% else %}#c2e0c8{% endif %};font-size:12px;font-weight:bold;">{{ status_label }}</td></tr></table>
+  <h1 style="margin:18px 0 12px;color:#f4f0e8;font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:normal;line-height:1.2;">An update on your project enquiry</h1>
+  <p style="margin:0;color:#d0cec8;font-size:14px;line-height:1.8;">Hi {{ client }}, your enquiry is now <strong style="color:#f4f0e8;">{{ status_label|lower }}</strong>. {% if inquiry.status == 'quoted' %}Please find the current quote below.{% else %}I look forward to discussing the next steps with you.{% endif %}</p>
+  {% if inquiry.quoted_budget %}<p style="margin:20px 0 0;color:#c5a36a;font-size:10px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">Quoted budget</p><p style="margin:6px 0 0;color:#f4f0e8;font-size:16px;">{{ inquiry.quoted_budget }}</p>{% endif %}
+  {% if meeting_link %}<p style="margin:20px 0 0;"><a href="{{ meeting_link }}" style="color:#e1c18b;text-decoration:underline;">Open meeting link</a></p>{% endif %}
+</td></tr>
+{% endblock %}

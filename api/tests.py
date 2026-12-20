@@ -47,26 +47,65 @@ class PortfolioApiTests(TestCase):
             RESEND_API_KEY='test-resend-key',
             RESEND_FROM_EMAIL='onboarding@resend.dev',
             OWNER_EMAIL='owner@example.com',
-        ), patch('api.views.resend.Emails.send') as send_email:
+        ), patch('api.services.notifications.resend.Emails.send') as send_email:
             response = self.client.post('/api/contact/', {
                 'name': 'Shashwat',
                 'email': 'shashwat@example.com',
+                'project_type': 'Portfolio website',
+                'timeline': 'Within two months',
+                'budget': '$2,000-$3,000',
                 'booking_slot': 'Monday 10:00 AM',
-                'message': 'Test message',
+                'message': '<script>alert("x")</script>\nTest message',
                 'status': 'confirmed',
             })
         self.assertEqual(response.status_code, 201)
         self.assertEqual(ContactInquiry.objects.count(), 1)
         inquiry = ContactInquiry.objects.get()
         self.assertEqual(inquiry.status, 'pending')
-        send_email.assert_called_once()
-        email_params = send_email.call_args.args[0]
+        self.assertEqual(inquiry.project_type, 'Portfolio website')
+        self.assertEqual(inquiry.timeline, 'Within two months')
+        self.assertEqual(inquiry.budget, '$2,000-$3,000')
+        self.assertEqual(send_email.call_count, 2)
+        email_params = send_email.call_args_list[0].args[0]
         self.assertEqual(email_params['to'], ['owner@example.com'])
         self.assertEqual(email_params['reply_to'], inquiry.email)
         self.assertIn('Booking slot (IST): Monday 10:00 AM', email_params['text'])
+        self.assertIn('Project type: Portfolio website', email_params['text'])
+        self.assertIn('Timeline: Within two months', email_params['text'])
+        self.assertIn('Budget: $2,000-$3,000', email_params['text'])
+        self.assertIn('Pending', email_params['html'])
+        self.assertIn(
+            f'https://shashwatmishra.ai.studio/admin/api/contactinquiry/{inquiry.pk}/change/',
+            email_params['html'],
+        )
+        self.assertIn('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', email_params['html'])
+        self.assertNotIn('<script>', email_params['html'])
+        receipt_params = send_email.call_args_list[1].args[0]
+        self.assertEqual(receipt_params['to'], [inquiry.email])
+        self.assertIn('Your project enquiry is safely with me', receipt_params['text'])
 
         response = self.client.get('/api/contact/')
         self.assertEqual(response.status_code, 401)
+
+    def test_contact_submission_succeeds_without_resend_api_key(self):
+        with override_settings(
+            RESEND_API_KEY='',
+            RESEND_FROM_EMAIL='onboarding@resend.dev',
+            OWNER_EMAIL='owner@example.com',
+        ), patch('api.services.notifications.resend.Emails.send') as send_email:
+            response = self.client.post('/api/contact/', {
+                'name': 'Client',
+                'email': 'client@example.com',
+                'message': 'Project details',
+            }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ContactInquiry.objects.count(), 1)
+        send_email.assert_not_called()
+        inquiry = ContactInquiry.objects.get()
+        self.assertEqual(inquiry.project_type, '')
+        self.assertEqual(inquiry.timeline, '')
+        self.assertEqual(inquiry.budget, '')
 
     def test_versioned_contact_endpoint_supports_post_and_options(self):
         preflight = self.client.options(
@@ -86,7 +125,7 @@ class PortfolioApiTests(TestCase):
             RESEND_API_KEY='test-resend-key',
             RESEND_FROM_EMAIL='onboarding@resend.dev',
             OWNER_EMAIL='owner@example.com',
-        ), patch('api.views.resend.Emails.send'):
+        ), patch('api.services.notifications.resend.Emails.send') as send_email:
             response = self.client.post('/api/v1/contact/', {
                 'name': 'Versioned client',
                 'email': 'versioned@example.com',
@@ -94,14 +133,22 @@ class PortfolioApiTests(TestCase):
             }, format='json')
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(ContactInquiry.objects.get().email, 'versioned@example.com')
+        inquiry = ContactInquiry.objects.get()
+        self.assertEqual(inquiry.email, 'versioned@example.com')
+        self.assertEqual(send_email.call_count, 2)
+        email_params = send_email.call_args_list[0].args[0]
+        self.assertIn('Project type: Not provided', email_params['text'])
+        self.assertIn('Timeline: Not provided', email_params['text'])
+        self.assertIn('Budget: Not provided', email_params['text'])
+        self.assertIn('Booking slot (IST): Not provided', email_params['text'])
+        self.assertNotIn('<script>', send_email.call_args_list[1].args[0]['html'])
 
     @override_settings(
         RESEND_API_KEY='test-resend-key',
         RESEND_FROM_EMAIL='onboarding@resend.dev',
         OWNER_EMAIL='owner@example.com',
     )
-    @patch('api.views.resend.Emails.send')
+    @patch('api.services.notifications.resend.Emails.send')
     def test_staff_can_send_client_confirmation(self, send_email):
         inquiry = ContactInquiry.objects.create(
             name='Client',
@@ -134,6 +181,69 @@ class PortfolioApiTests(TestCase):
         self.assertEqual(inquiry.quoted_budget, '$1,000')
         self.assertEqual(inquiry.meeting_link, 'https://meet.example.com/abc')
         self.assertIsNotNone(inquiry.confirmed_at)
+
+    @override_settings(
+        RESEND_API_KEY='test-resend-key',
+        RESEND_FROM_EMAIL='onboarding@resend.dev',
+        OWNER_EMAIL='owner@example.com',
+    )
+    @patch('api.services.notifications.resend.Emails.send')
+    def test_admin_status_change_sends_idempotent_status_email(self, send_email):
+        from django.contrib.admin.sites import AdminSite
+        from django.test import RequestFactory
+        from types import SimpleNamespace
+
+        from .admin import ContactInquiryAdmin
+
+        inquiry = ContactInquiry.objects.create(
+            name='Client',
+            email='client@example.com',
+            message='Project details',
+        )
+        request = RequestFactory().post(f'/admin/api/contactinquiry/{inquiry.pk}/change/')
+        admin_instance = ContactInquiryAdmin(ContactInquiry, AdminSite())
+
+        inquiry.status = 'quoted'
+        inquiry.quoted_budget = '$1,500'
+        admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
+
+        self.assertEqual(send_email.call_count, 1)
+        params = send_email.call_args.args[0]
+        self.assertEqual(params['to'], [inquiry.email])
+        self.assertIn('Your project enquiry is now quoted.', params['text'])
+        self.assertIn('Quoted budget: $1,500', params['text'])
+
+        from .services.notifications import send_client_status_update
+
+        self.assertFalse(send_client_status_update(inquiry, request))
+        inquiry.status = 'confirmed'
+        admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
+        self.assertEqual(send_email.call_count, 2)
+        self.assertIn(
+            'Your project enquiry is now confirmed.',
+            send_email.call_args_list[1].args[0]['text'],
+        )
+
+    @override_settings(
+        RESEND_API_KEY='test-resend-key',
+        RESEND_FROM_EMAIL='onboarding@resend.dev',
+        OWNER_EMAIL='owner@example.com',
+    )
+    @patch('api.services.notifications.resend.Emails.send', side_effect=RuntimeError('Resend unavailable'))
+    def test_contact_persists_when_notification_delivery_fails(self, send_email):
+        response = self.client.post('/api/contact/', {
+            'name': 'Client',
+            'email': 'client@example.com',
+            'message': 'Project details',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ContactInquiry.objects.count(), 1)
+        self.assertEqual(send_email.call_count, 2)
+        self.assertEqual(
+            set(ContactInquiry.objects.get().email_notifications.values_list('state', flat=True)),
+            {'failed'},
+        )
 
     def test_confirmation_requires_admin(self):
         inquiry = ContactInquiry.objects.create(

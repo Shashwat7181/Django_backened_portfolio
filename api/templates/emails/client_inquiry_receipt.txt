@@ -1,0 +1,10 @@
+Thank you, {{ client }}.
+
+Your project enquiry is safely with me. I’ll review the details and get back to you soon.
+
+Booking slot (IST): {{ booking_slot }}
+
+Project details:
+{{ project_details }}
+
+View in browser: {{ view_url }}

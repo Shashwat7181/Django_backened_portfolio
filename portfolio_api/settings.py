@@ -200,6 +200,12 @@ REST_FRAMEWORK = {
 RESEND_API_KEY = os.getenv('RESEND_API_KEY', '')
 RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', 'onboarding@resend.dev')
 OWNER_EMAIL = os.getenv('OWNER_EMAIL', '')
+PORTFOLIO_SITE_URL = os.getenv(
+    'PORTFOLIO_SITE_URL',
+    'https://shashwatmishra.ai.studio',
+)
+EMAIL_VIEW_IN_BROWSER_URL = os.getenv('EMAIL_VIEW_IN_BROWSER_URL', PORTFOLIO_SITE_URL)
+EMAIL_BANNER_URL = os.getenv('EMAIL_BANNER_URL', '')
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [

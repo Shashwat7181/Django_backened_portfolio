@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background-color:#111214;color:#f4f0e8;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#111214;">
+      <tr>
+        <td align="center" style="padding:28px 14px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse;background-color:#191a1d;border:1px solid #35363a;">
+            <tr>
+              <td align="right" style="padding:12px 24px;border-bottom:1px solid #35363a;font-size:11px;">
+                <a href="{{ view_url }}" style="color:#c9b58e;text-decoration:underline;">View in browser</a>
+              </td>
+            </tr>
+            {% if banner_url %}
+            <tr>
+              <td style="padding:0;">
+                <img src="{{ banner_url }}" width="600" alt="Portfolio update" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;">
+              </td>
+            </tr>
+            {% endif %}
+            <tr>
+              <td style="padding:28px 30px 12px;">
+                <p style="margin:0;color:#c5a36a;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Shashwat Mishra &nbsp; / &nbsp; Portfolio</p>
+              </td>
+            </tr>
+            {% block content %}{% endblock %}
+            <tr>
+              <td style="padding:20px 30px;border-top:1px solid #35363a;">
+                <p style="margin:0;color:#85858a;font-size:11px;line-height:1.6;">A considered note from shashwatmishra.ai.studio</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
