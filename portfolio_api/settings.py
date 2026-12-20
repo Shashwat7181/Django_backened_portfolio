@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'api',
 ]
 
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -175,8 +176,10 @@ SECURE_SSL_REDIRECT = os.getenv(
     'SECURE_SSL_REDIRECT',
     'False' if DEBUG else 'True',
 ).lower() in {'1', 'true', 'yes', 'on'}
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SECURE = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
@@ -197,3 +200,12 @@ REST_FRAMEWORK = {
 RESEND_API_KEY = os.getenv('RESEND_API_KEY', '')
 RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', 'onboarding@resend.dev')
 OWNER_EMAIL = os.getenv('OWNER_EMAIL', '')
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+    "https://shashwatmishra.ai.studio",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://shashwatmishra.ai.studio",
+]
