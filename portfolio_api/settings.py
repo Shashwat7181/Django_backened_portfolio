@@ -198,7 +198,7 @@ REST_FRAMEWORK = {
 }
 
 RESEND_API_KEY = os.getenv('RESEND_API_KEY', '')
-RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', 'onboarding@resend.dev')
+RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', '')
 OWNER_EMAIL = os.getenv('OWNER_EMAIL', '')
 PORTFOLIO_SITE_URL = os.getenv(
     'PORTFOLIO_SITE_URL',

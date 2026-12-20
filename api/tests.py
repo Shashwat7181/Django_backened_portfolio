@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.test.utils import override_settings
 from rest_framework.test import APIClient
 
-from .models import ContactInquiry, Project
+from .models import ContactInquiry, EmailNotification, Project
 
 
 class PortfolioApiTests(TestCase):
@@ -244,29 +244,88 @@ class PortfolioApiTests(TestCase):
         request = RequestFactory().post(f'/admin/api/contactinquiry/{inquiry.pk}/change/')
         admin_instance = ContactInquiryAdmin(ContactInquiry, AdminSite())
 
-        inquiry.status = 'quoted'
-        inquiry.quoted_budget = '$1,500'
-        admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
+        with patch.object(admin_instance, 'message_user') as message_user:
+            inquiry.status = 'quoted'
+            inquiry.quoted_budget = '$1,500'
+            admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
 
-        self.assertEqual(send_email.call_count, 1)
-        params = send_email.call_args.args[0]
-        self.assertEqual(params['to'], [inquiry.email])
-        self.assertIn('Your project enquiry is now quoted.', params['text'])
-        self.assertIn('Quoted budget: $1,500', params['text'])
-        self.assertIn('Your booked slot · India Standard Time: Friday 4:30 PM IST', params['text'])
-        self.assertIn('Friday 4:30 PM IST', params['html'])
-        self.assertIn('Animated portrait of Shashwat Mishra', params['html'])
+            self.assertEqual(send_email.call_count, 1)
+            params = send_email.call_args.args[0]
+            self.assertEqual(params['to'], [inquiry.email])
+            self.assertIn('Your project enquiry is now quoted.', params['text'])
+            self.assertIn('Quoted budget: $1,500', params['text'])
+            self.assertIn('Your booked slot · India Standard Time: Friday 4:30 PM IST', params['text'])
+            self.assertIn('Friday 4:30 PM IST', params['html'])
+            self.assertIn('Animated portrait of Shashwat Mishra', params['html'])
 
-        from .services.notifications import send_client_status_update
+            from .services.notifications import send_client_status_update
 
-        self.assertFalse(send_client_status_update(inquiry, request))
-        inquiry.status = 'confirmed'
-        admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
-        self.assertEqual(send_email.call_count, 2)
-        self.assertIn(
-            'Your project enquiry is now confirmed.',
-            send_email.call_args_list[1].args[0]['text'],
+            self.assertFalse(send_client_status_update(inquiry, request))
+            inquiry.status = 'confirmed'
+            admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
+            self.assertEqual(send_email.call_count, 2)
+            self.assertIn(
+                'Your project enquiry is now confirmed.',
+                send_email.call_args_list[1].args[0]['text'],
+            )
+            self.assertEqual(message_user.call_count, 2)
+
+    @override_settings(
+        RESEND_API_KEY='test-resend-key',
+        RESEND_FROM_EMAIL='notifications@example.com',
+        OWNER_EMAIL='owner@example.com',
+    )
+    @patch(
+        'api.services.notifications.resend.Emails.send',
+        side_effect=[RuntimeError('Resend rejected sender'), None],
+    )
+    def test_admin_can_retry_failed_status_email_without_changing_status(self, send_email):
+        from django.contrib.admin.sites import AdminSite
+        from django.test import RequestFactory
+        from types import SimpleNamespace
+
+        from .admin import ContactInquiryAdmin
+
+        inquiry = ContactInquiry.objects.create(
+            name='Client',
+            email='client@example.com',
+            message='Project details',
         )
+        request = RequestFactory().post(f'/admin/api/contactinquiry/{inquiry.pk}/change/')
+        admin_instance = ContactInquiryAdmin(ContactInquiry, AdminSite())
+        inquiry.status = 'confirmed'
+
+        with patch.object(admin_instance, 'message_user') as message_user:
+            admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
+            failed_notification = EmailNotification.objects.get(
+                idempotency_key=f'inquiry:{inquiry.pk}:status:confirmed',
+            )
+            self.assertEqual(failed_notification.state, EmailNotification.State.FAILED)
+
+            admin_instance.save_model(request, inquiry, SimpleNamespace(), change=True)
+
+        self.assertEqual(send_email.call_count, 2)
+        failed_notification.refresh_from_db()
+        self.assertEqual(failed_notification.state, EmailNotification.State.SENT)
+        self.assertEqual(message_user.call_count, 2)
+
+    @override_settings(
+        RESEND_API_KEY='test-resend-key',
+        RESEND_FROM_EMAIL='',
+        OWNER_EMAIL='owner@example.com',
+    )
+    @patch('api.services.notifications.resend.Emails.send')
+    def test_notification_skips_and_records_missing_verified_sender(self, send_email):
+        response = self.client.post('/api/contact/', {
+            'name': 'Client',
+            'email': 'client@example.com',
+            'message': 'Project details',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        send_email.assert_not_called()
+        failures = EmailNotification.objects.values_list('last_error', flat=True)
+        self.assertEqual(set(failures), {'RESEND_FROM_EMAIL is not configured'})
 
     @override_settings(
         RESEND_API_KEY='test-resend-key',

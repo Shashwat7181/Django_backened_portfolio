@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Project, Note, ContactInquiry
+from django.contrib import messages
+from .models import Project, Note, ContactInquiry, EmailNotification
 from .services.notifications import send_client_status_update
 
 admin.site.register(Project)
@@ -16,5 +17,31 @@ class ContactInquiryAdmin(admin.ModelAdmin):
         if change:
             previous_status = ContactInquiry.objects.only('status').get(pk=obj.pk).status
         super().save_model(request, obj, form, change)
-        if obj.status in ('confirmed', 'quoted') and obj.status != previous_status:
-            send_client_status_update(obj, request)
+        if obj.status not in ('confirmed', 'quoted'):
+            return
+
+        idempotency_key = f'inquiry:{obj.pk}:status:{obj.status}'
+        failed_notification_exists = EmailNotification.objects.filter(
+            idempotency_key=idempotency_key,
+            state=EmailNotification.State.FAILED,
+        ).exists()
+        if obj.status == previous_status and not failed_notification_exists:
+            return
+
+        sent = send_client_status_update(obj, request)
+        if sent:
+            self.message_user(
+                request,
+                f'Status update email sent to {obj.email}.',
+                level=messages.SUCCESS,
+            )
+        elif EmailNotification.objects.filter(
+            idempotency_key=idempotency_key,
+            state=EmailNotification.State.FAILED,
+        ).exists():
+            self.message_user(
+                request,
+                'Inquiry saved, but its email failed. Verify RESEND_FROM_EMAIL '
+                'uses a Resend-verified domain and check server logs.',
+                level=messages.ERROR,
+            )

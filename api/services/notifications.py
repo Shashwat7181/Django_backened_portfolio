@@ -111,8 +111,19 @@ def _send_notification(inquiry, request, *, kind, idempotency_key, template, sub
         logger.info('Skipping duplicate email notification %s', idempotency_key)
         return False
 
-    if not settings.RESEND_API_KEY:
-        error = 'RESEND_API_KEY is not configured'
+    missing_setting = next(
+        (
+            setting_name
+            for setting_name, value in (
+                ('RESEND_API_KEY', settings.RESEND_API_KEY),
+                ('RESEND_FROM_EMAIL', settings.RESEND_FROM_EMAIL),
+            )
+            if not value
+        ),
+        None,
+    )
+    if missing_setting:
+        error = f'{missing_setting} is not configured'
         logger.warning('Skipping email notification %s: %s', idempotency_key, error)
         notification.state = EmailNotification.State.FAILED
         notification.last_error = error
