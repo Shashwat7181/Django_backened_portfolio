@@ -5,10 +5,11 @@ from urllib.parse import urlsplit
 import resend
 from django.conf import settings
 from django.db import transaction
+from django.template import Context, engines
 from django.template.loader import render_to_string
 from django.urls import reverse
 
-from api.models import EmailNotification
+from api.models import EmailNotification, EmailTemplate
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +98,24 @@ def _reserve_notification(inquiry, idempotency_key):
         return notification
 
 
+def _render_email_templates(template_name, context):
+    stored_template = EmailTemplate.objects.filter(key=template_name).first()
+    engine = engines['django']
+
+    def render_variant(field_name, extension):
+        source = getattr(stored_template, field_name, '') if stored_template else ''
+        if source:
+            template = engine.engine.from_string(source)
+            return template.render(
+                Context(context, autoescape=field_name == 'html_content')
+            )
+        return render_to_string(f'emails/{template_name}.{extension}', context)
+
+    html_content = render_variant('html_content', 'html')
+    text_content = render_variant('text_content', 'txt')
+    return html_content, text_content
+
+
 def _send_notification(inquiry, request, *, kind, idempotency_key, template, subject, to, reply_to=None):
     notification = _reserve_notification(inquiry, idempotency_key)
     if notification is None:
@@ -131,13 +150,14 @@ def _send_notification(inquiry, request, *, kind, idempotency_key, template, sub
 
     try:
         context = _build_context(inquiry, request)
+        html_content, text_content = _render_email_templates(template, context)
         resend.api_key = settings.RESEND_API_KEY
         payload = {
             'from': settings.RESEND_FROM_EMAIL,
             'to': [to],
             'subject': subject,
-            'html': render_to_string(f'emails/{template}.html', context),
-            'text': render_to_string(f'emails/{template}.txt', context),
+            'html': html_content,
+            'text': text_content,
             'attachments': [_banner_attachment()],
         }
         if reply_to:

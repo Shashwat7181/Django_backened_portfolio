@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.test.utils import override_settings
 from rest_framework.test import APIClient
 
-from .models import ContactInquiry, EmailNotification, Project
+from .models import ContactInquiry, EmailNotification, EmailTemplate, Project
 
 
 class PortfolioApiTests(TestCase):
@@ -124,6 +124,43 @@ class PortfolioApiTests(TestCase):
         self.assertEqual(inquiry.project_type, '')
         self.assertEqual(inquiry.timeline, '')
         self.assertEqual(inquiry.budget, '')
+
+    @override_settings(
+        RESEND_API_KEY='test-resend-key',
+        RESEND_FROM_EMAIL='onboarding@resend.dev',
+        OWNER_EMAIL='owner@example.com',
+    )
+    @patch('api.services.notifications.resend.Emails.send')
+    def test_database_email_template_overrides_bundled_template(self, send_email):
+        EmailTemplate.objects.update_or_create(
+            key=EmailTemplate.Key.CLIENT_INQUIRY_RECEIPT,
+            defaults={
+                'html_content': (
+                    '<html><head><style>p { color: red; }</style>'
+                    '<script>window.alert("Hi");</script></head><body>'
+                    '<p>Welcome, {{ client }}.</p>'
+                    '</body></html>'
+                ),
+                'text_content': 'Welcome, {{ client }}.',
+            },
+        )
+
+        response = self.client.post('/api/contact/', {
+            'name': '<Client>',
+            'email': 'client@example.com',
+            'message': 'Project details',
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        client_email = send_email.call_args_list[1].args[0]
+        self.assertEqual(
+            client_email['html'],
+            '<html><head><style>p { color: red; }</style>'
+            '<script>window.alert("Hi");</script></head><body>'
+            '<p>Welcome, &lt;Client&gt;.</p>'
+            '</body></html>',
+        )
+        self.assertEqual(client_email['text'], 'Welcome, <Client>.')
 
     @override_settings(
         RESEND_API_KEY='test-resend-key',

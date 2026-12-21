@@ -1,10 +1,11 @@
 from django.contrib import admin
 from django.contrib import messages
-from .models import Project, Note, ContactInquiry, EmailNotification
+from .models import Project, Note, ContactInquiry, EmailNotification, EmailTemplate
 from .services.notifications import send_client_status_update
 
 admin.site.register(Project)
 admin.site.register(Note)
+admin.site.register(EmailTemplate)
 
 @admin.register(ContactInquiry)
 class ContactInquiryAdmin(admin.ModelAdmin):

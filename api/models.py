@@ -68,3 +68,29 @@ class EmailNotification(models.Model):
 
     def __str__(self):
         return f"{self.idempotency_key} ({self.state})"
+
+
+class EmailTemplate(models.Model):
+    class Key(models.TextChoices):
+        CLIENT_INQUIRY_RECEIPT = "client_inquiry_receipt", "Client inquiry receipt"
+        CLIENT_STATUS_UPDATE = "client_status_update", "Client status update"
+        OWNER_INQUIRY_ALERT = "owner_inquiry_alert", "Owner inquiry alert"
+
+    key = models.CharField(max_length=50, choices=Key.choices, unique=True)
+    html_content = models.TextField(
+        blank=True,
+        verbose_name="HTML, CSS & JavaScript",
+        help_text=(
+            "Paste your complete HTML with embedded <style> and <script> blocks. "
+            "Email clients generally block JavaScript, so scripts will not run in "
+            "the received email. Django template variables and tags are supported. "
+            "Leave blank to use the bundled template."
+        ),
+    )
+    text_content = models.TextField(
+        blank=True,
+        help_text="Plain-text Django template. Leave blank to use the bundled template.",
+    )
+
+    def __str__(self):
+        return self.get_key_display()
