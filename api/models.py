@@ -81,7 +81,7 @@ class EmailTemplate(models.Model):
         blank=True,
         verbose_name="HTML, CSS & JavaScript",
         help_text=(
-            "Paste your complete HTML with embedded <style> and <script> blocks. "
+            "Paste your complete HTML with embedded style and script blocks. "
             "Email clients generally block JavaScript, so scripts will not run in "
             "the received email. Django template variables and tags are supported. "
             "Leave blank to use the bundled template."

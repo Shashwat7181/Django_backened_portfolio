@@ -162,6 +162,28 @@ class PortfolioApiTests(TestCase):
         )
         self.assertEqual(client_email['text'], 'Welcome, <Client>.')
 
+    def test_email_template_admin_shows_html_code_editor(self):
+        email_template = EmailTemplate.objects.get(
+            key=EmailTemplate.Key.CLIENT_INQUIRY_RECEIPT,
+        )
+        admin_user = User.objects.create_superuser(
+            'admin',
+            email='admin@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.get(
+            f'/admin/api/emailtemplate/{email_template.pk}/change/',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="html_content"')
+        self.assertContains(
+            response,
+            'Paste your complete HTML with embedded style and script blocks.',
+        )
+
     @override_settings(
         RESEND_API_KEY='test-resend-key',
         RESEND_FROM_EMAIL='onboarding@resend.dev',
