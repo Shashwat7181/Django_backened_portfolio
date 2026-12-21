@@ -183,6 +183,10 @@ class PortfolioApiTests(TestCase):
             response,
             'Paste your complete HTML with embedded style and script blocks.',
         )
+        self.assertEqual(
+            self.client.get('/admin/api/emailtemplate/add/').status_code,
+            403,
+        )
 
     @override_settings(
         RESEND_API_KEY='test-resend-key',

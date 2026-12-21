@@ -5,7 +5,16 @@ from .services.notifications import send_client_status_update
 
 admin.site.register(Project)
 admin.site.register(Note)
-admin.site.register(EmailTemplate)
+
+
+@admin.register(EmailTemplate)
+class EmailTemplateAdmin(admin.ModelAdmin):
+    list_display = ('key',)
+    readonly_fields = ('key',)
+
+    def has_add_permission(self, request):
+        return False
+
 
 @admin.register(ContactInquiry)
 class ContactInquiryAdmin(admin.ModelAdmin):
