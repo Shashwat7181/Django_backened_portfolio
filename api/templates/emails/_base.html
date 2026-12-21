@@ -1,46 +1,33 @@
 <!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:0;background-color:#08090b;color:#f5f5f6;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#08090b" style="width:100%;border-collapse:collapse;background-color:#08090b;">
+  <body style="margin:0;padding:0;background-color:#f1f2f4;color:#17191d;font-family:Arial,Helvetica,sans-serif;">
+    <span style="display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;overflow:hidden;">{% block preheader %}A personal update from Shashwat Mishra.{% endblock %}</span>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1f2f4" style="width:100%;border-collapse:collapse;background-color:#f1f2f4;">
       <tr>
-        <td align="center" style="padding:28px 12px;">
-          <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" bgcolor="#101216" style="width:100%;max-width:620px;border-collapse:collapse;background-color:#101216;border:1px solid #292c32;">
+        <td align="center" style="padding:32px 12px;">
+          <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:620px;border-collapse:collapse;background-color:#ffffff;border:1px solid #dedfe2;">
             <tr>
-              <td align="right" style="padding:12px 24px;border-bottom:1px solid #292c32;font-size:11px;letter-spacing:0.4px;">
-                <a href="{{ view_url }}" style="color:#c3c6cc;text-decoration:underline;">View in browser&nbsp; ↗</a>
+              <td align="center" bgcolor="#08090c" style="padding:0;background-color:#08090c;">
+                <a href="{{ view_url }}" style="display:block;text-decoration:none;">
+                  <img src="{{ banner_url }}" width="600" alt="Shashwat Mishra — Frontend &amp; Django Engineer" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;">
+                </a>
               </td>
             </tr>
-            <tr>
-              <td style="padding:22px 26px 18px;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                  <tr>
-                    <td width="42" height="42" align="center" valign="middle" bgcolor="#e85d3f" style="width:42px;height:42px;background-color:#e85d3f;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;letter-spacing:0.5px;">SM</td>
-                    <td valign="middle" style="padding-left:12px;">
-                      <p style="margin:0;color:#f5f5f6;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;letter-spacing:1.2px;">SHASHWAT MISHRA</p>
-                      <p style="margin:4px 0 0;color:#9da1aa;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;">Frontend &amp; Django Engineer</p>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            {% if banner_url %}
-            <tr>
-              <td style="padding:0 18px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#090a0d" style="width:100%;border-collapse:collapse;background-color:#090a0d;border:1px solid #292c32;">
-                  <tr>
-                    <td style="padding:0;">
-                      <img src="{{ banner_url }}" width="582" alt="Animated portrait of Shashwat Mishra, Frontend and Django Engineer" style="display:block;width:100%;max-width:582px;height:auto;border:0;outline:none;text-decoration:none;">
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            {% endif %}
+            <tr><td height="4" bgcolor="#f15b3a" style="height:4px;background-color:#f15b3a;font-size:1px;line-height:1px;">&nbsp;</td></tr>
             {% block content %}{% endblock %}
             <tr>
-              <td style="padding:20px 26px;border-top:1px solid #292c32;">
-                <p style="margin:0;color:#e85d3f;font-size:10px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">Thoughtfully built. Personally delivered.</p>
-                <p style="margin:7px 0 0;color:#7f838b;font-size:11px;line-height:1.6;">Shashwat Mishra &nbsp;·&nbsp; <a href="{{ view_url }}" style="color:#b7bac1;text-decoration:none;">shashwatmishra.ai.studio</a></p>
+              <td bgcolor="#101216" style="padding:22px 28px;background-color:#101216;">
+                <p style="margin:0;color:#f5f5f6;font-size:13px;font-weight:bold;letter-spacing:0.5px;">SHASHWAT MISHRA <span style="color:#f15b3a;">/</span> FRONTEND &amp; DJANGO ENGINEER</p>
+                <p style="margin:9px 0 0;color:#c0c2c7;font-size:12px;line-height:1.7;">Need to add a detail or ask a question? Reply directly to this email and it will reach me.</p>
+                <p style="margin:13px 0 0;font-size:12px;line-height:1.8;">
+                  <a href="{{ view_url }}" style="color:#ff896d;text-decoration:underline;">Portfolio</a>
+                  &nbsp;&nbsp;·&nbsp;&nbsp;
+                  <a href="https://github.com/shashwatmishra" style="color:#d8d9dc;text-decoration:underline;">GitHub</a>
+                  &nbsp;&nbsp;·&nbsp;&nbsp;
+                  <a href="https://linkedin.com/in/shashwatmishra" style="color:#d8d9dc;text-decoration:underline;">LinkedIn</a>
+                  &nbsp;&nbsp;·&nbsp;&nbsp;
+                  <a href="https://x.com/shashwatmishra" style="color:#d8d9dc;text-decoration:underline;">X</a>
+                </p>
               </td>
             </tr>
           </table>

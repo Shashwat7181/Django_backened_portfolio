@@ -1,14 +1,21 @@
 {% autoescape off %}
-SHASHWAT MISHRA · FRONTEND & DJANGO ENGINEER
+SHASHWAT MISHRA | PROJECT ENQUIRY
+================================
 
-Thank you, {{ client }}.
+Thanks for reaching out, {{ client }}.
 
 Your project enquiry is safely with me. I’ll review the details and get back to you soon.
 
 YOUR BOOKED SLOT · INDIA STANDARD TIME: {{ booking_slot }}
 
-Project details:
+YOUR MESSAGE
+------------
 {{ project_details }}
 
-View in browser: {{ view_url }}
+If you need to update your booking slot or add any details, simply reply to this email.
+
+--
+Shashwat Mishra
+Web design & development
+{{ view_url }}
 {% endautoescape %}

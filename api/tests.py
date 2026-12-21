@@ -93,9 +93,11 @@ class PortfolioApiTests(TestCase):
         self.assertIn('Monday 10:00 AM', receipt_params['html'])
         self.assertIn('Thanks for reaching out, Shashwat.', receipt_params['html'])
         for params in (email_params, receipt_params):
+            self.assertIn('SHASHWAT MISHRA', params['html'])
+            self.assertIn('#f15b3a', params['html'])
+            self.assertIn('src="cid:shashwat-email-banner"', params['html'])
             attachment = params['attachments'][0]
             self.assertEqual(attachment['content_id'], 'shashwat-email-banner')
-            self.assertIn('src="cid:shashwat-email-banner"', params['html'])
             self.assertTrue(
                 base64.b64decode(attachment['content']).startswith(b'GIF89a')
             )
@@ -263,12 +265,13 @@ class PortfolioApiTests(TestCase):
             self.assertIn('Quoted budget: $1,500', params['text'])
             self.assertIn('Your booked slot · India Standard Time: Friday 4:30 PM IST', params['text'])
             self.assertIn('Friday 4:30 PM IST', params['html'])
-            self.assertIn('Animated portrait of Shashwat Mishra', params['html'])
+            self.assertIn('SHASHWAT MISHRA', params['html'])
+            self.assertIn('#f15b3a', params['html'])
+            self.assertIn('src="cid:shashwat-email-banner"', params['html'])
             self.assertEqual(
                 params['attachments'][0]['content_id'],
                 'shashwat-email-banner',
             )
-            self.assertIn('src="cid:shashwat-email-banner"', params['html'])
 
             from .services.notifications import send_client_status_update
 

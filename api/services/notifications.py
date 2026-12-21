@@ -12,6 +12,7 @@ from api.models import EmailNotification
 
 logger = logging.getLogger(__name__)
 
+
 EMAIL_BANNER_CONTENT_ID = 'shashwat-email-banner'
 
 

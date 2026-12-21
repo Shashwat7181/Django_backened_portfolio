@@ -1,54 +1,54 @@
 {% extends "emails/_base.html" %}
+{% block preheader %}New project enquiry from {{ client }} — review the brief and booked consultation details.{% endblock %}
 {% block content %}
 <tr>
-  <td style="padding:24px 26px 8px;">
-    <p style="margin:0 0 12px;color:#e85d3f;font-size:10px;font-weight:bold;letter-spacing:1.8px;text-transform:uppercase;">New project brief&nbsp; / &nbsp;#{{ inquiry.pk }}</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#281715" style="padding:6px 11px;background-color:#281715;border:1px solid #633126;border-radius:20px;color:#ff9b80;font-size:11px;font-weight:bold;letter-spacing:0.6px;">{{ status_label }}</td></tr></table>
-    <h1 style="margin:16px 0 7px;color:#f5f5f6;font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:normal;line-height:1.15;">{{ client }} has a project in mind.</h1>
-    <p style="margin:0;color:#a6a9b0;font-size:13px;line-height:1.7;">A new conversation is ready for your review.</p>
+  <td style="padding:30px 30px 14px;">
+    <p style="margin:0 0 9px;color:#e65334;font-size:11px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;">New enquiry&nbsp; / &nbsp;#{{ inquiry.pk }}&nbsp; / &nbsp;{{ status_label }}</p>
+    <h1 style="margin:0 0 9px;color:#15171b;font-size:28px;font-weight:700;line-height:1.25;">A new project is on the radar.</h1>
+    <p style="margin:0;color:#555a63;font-size:14px;line-height:1.7;">{{ client }} sent a project brief. Here’s the snapshot, including the booked consultation slot.</p>
   </td>
 </tr>
 <tr>
-  <td style="padding:18px 26px 22px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#191b20" style="width:100%;border-collapse:collapse;background-color:#191b20;border:1px solid #34373e;">
+  <td style="padding:14px 30px 22px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#17191d" style="width:100%;border-collapse:collapse;background-color:#17191d;border:1px solid #17191d;">
       <tr>
-        <td width="4" bgcolor="#e85d3f" style="width:4px;background-color:#e85d3f;font-size:1px;line-height:1px;">&nbsp;</td>
+        <td width="4" bgcolor="#f15b3a" style="width:4px;background-color:#f15b3a;font-size:1px;line-height:1px;">&nbsp;</td>
         <td style="padding:15px 17px;">
-          <p style="margin:0 0 6px;color:#e85d3f;font-size:9px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;">Booked consultation&nbsp; · &nbsp;India Standard Time</p>
-          <p style="margin:0;color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.4;">{{ booking_slot }}</p>
+          <p style="margin:0 0 6px;color:#ff896d;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">Booked consultation&nbsp; · &nbsp;India Standard Time</p>
+          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:bold;line-height:1.5;">{{ booking_slot }}</p>
         </td>
       </tr>
     </table>
   </td>
 </tr>
 <tr>
-  <td style="padding:0 26px 24px;">
+  <td style="padding:0 30px 22px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
       <tr>
-        <td width="50%" valign="top" style="padding:12px 10px 12px 0;border-top:1px solid #292c32;"><p style="margin:0 0 5px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;">Client</p><p style="margin:0;color:#f1f1f2;font-size:13px;line-height:1.6;">{{ client }}</p></td>
-        <td width="50%" valign="top" style="padding:12px 0 12px 10px;border-top:1px solid #292c32;"><p style="margin:0 0 5px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;">Email</p><p style="margin:0;font-size:13px;line-height:1.6;"><a href="mailto:{{ inquiry.email }}" style="color:#ff9278;text-decoration:none;">{{ email }}</a></p></td>
+        <td width="50%" valign="top" style="padding:12px 10px 12px 0;border-top:1px solid #e5e5e7;"><p style="margin:0 0 5px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Client</p><p style="margin:0;color:#202329;font-size:14px;line-height:1.6;">{{ client }}</p></td>
+        <td width="50%" valign="top" style="padding:12px 0 12px 10px;border-top:1px solid #e5e5e7;"><p style="margin:0 0 5px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Email</p><p style="margin:0;font-size:14px;line-height:1.6;"><a href="mailto:{{ inquiry.email }}" style="color:#df4f32;text-decoration:underline;">{{ email }}</a></p></td>
       </tr>
       <tr>
-        <td width="50%" valign="top" style="padding:12px 10px 12px 0;border-top:1px solid #292c32;"><p style="margin:0 0 5px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;">Project type</p><p style="margin:0;color:#f1f1f2;font-size:13px;line-height:1.6;">{{ project_type }}</p></td>
-        <td width="50%" valign="top" style="padding:12px 0 12px 10px;border-top:1px solid #292c32;"><p style="margin:0 0 5px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;">Timeline</p><p style="margin:0;color:#f1f1f2;font-size:13px;line-height:1.6;">{{ timeline }}</p></td>
+        <td width="50%" valign="top" style="padding:12px 10px 12px 0;border-top:1px solid #e5e5e7;"><p style="margin:0 0 5px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Project type</p><p style="margin:0;color:#202329;font-size:14px;line-height:1.6;">{{ project_type }}</p></td>
+        <td width="50%" valign="top" style="padding:12px 0 12px 10px;border-top:1px solid #e5e5e7;"><p style="margin:0 0 5px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Timeline</p><p style="margin:0;color:#202329;font-size:14px;line-height:1.6;">{{ timeline }}</p></td>
       </tr>
       <tr>
-        <td width="50%" valign="top" style="padding:12px 10px 12px 0;border-top:1px solid #292c32;"><p style="margin:0 0 5px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;">Budget range</p><p style="margin:0;color:#f1f1f2;font-size:13px;line-height:1.6;">{{ budget }}</p></td>
-        <td width="50%" valign="top" style="padding:12px 0 12px 10px;border-top:1px solid #292c32;"><p style="margin:0 0 5px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;">Received</p><p style="margin:0;color:#f1f1f2;font-size:13px;line-height:1.6;">{{ inquiry.created_at|date:"M j, Y · g:i A" }}</p></td>
+        <td width="50%" valign="top" style="padding:12px 10px 12px 0;border-top:1px solid #e5e5e7;"><p style="margin:0 0 5px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Budget range</p><p style="margin:0;color:#202329;font-size:14px;line-height:1.6;">{{ budget }}</p></td>
+        <td width="50%" valign="top" style="padding:12px 0 12px 10px;border-top:1px solid #e5e5e7;"><p style="margin:0 0 5px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Received</p><p style="margin:0;color:#202329;font-size:14px;line-height:1.6;">{{ inquiry.created_at|date:"M j, Y · g:i A" }}</p></td>
       </tr>
     </table>
   </td>
 </tr>
 <tr>
-  <td style="padding:0 26px 25px;">
-    <p style="margin:0 0 9px;color:#858992;font-size:9px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">The brief</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0c0f" style="width:100%;border-collapse:collapse;background-color:#0b0c0f;border-left:2px solid #e85d3f;"><tr><td style="padding:15px 17px;color:#d4d5d9;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.75;word-break:break-word;">{{ project_details|linebreaksbr }}</td></tr></table>
+  <td style="padding:0 30px 25px;">
+    <p style="margin:0 0 9px;color:#858992;font-size:10px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">Project details</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f7f7f8" style="width:100%;border-collapse:collapse;background-color:#f7f7f8;border-left:3px solid #f15b3a;"><tr><td style="padding:15px 17px;color:#30343a;font-size:14px;line-height:1.7;word-break:break-word;">{{ project_details|linebreaksbr }}</td></tr></table>
   </td>
 </tr>
 {% if admin_url %}
 <tr>
-  <td style="padding:18px 26px;border-top:1px solid #292c32;">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#e85d3f" style="padding:11px 16px;background-color:#e85d3f;"><a href="{{ admin_url }}" style="color:#ffffff;font-size:12px;font-weight:bold;text-decoration:none;">Open inquiry in Django Admin&nbsp; →</a></td></tr></table>
+  <td style="padding:18px 30px;border-top:1px solid #e5e5e7;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#f15b3a" style="padding:12px 18px;background-color:#f15b3a;"><a href="{{ admin_url }}" style="color:#ffffff;font-size:13px;font-weight:bold;text-decoration:none;">Review enquiry in admin&nbsp; →</a></td></tr></table>
   </td>
 </tr>
 {% endif %}

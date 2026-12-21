@@ -1,5 +1,6 @@
 {% autoescape off %}
-SHASHWAT MISHRA · FRONTEND & DJANGO ENGINEER
+SHASHWAT MISHRA | PROJECT ENQUIRY UPDATE
+=======================================
 
 Hi {{ client }},
 
@@ -11,5 +12,11 @@ Quoted budget: {{ inquiry.quoted_budget }}
 {% endif %}{% if meeting_link %}
 Meeting link: {{ meeting_link }}
 {% endif %}
-View in browser: {{ view_url }}
+
+You can reply directly to this email if you have any questions.
+
+--
+Shashwat Mishra
+Web design & development
+{{ view_url }}
 {% endautoescape %}
